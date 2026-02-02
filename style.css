@@ -1,0 +1,149 @@
+/* style.css */
+
+:root {
+    --bg-color: #121212;
+    --card-bg: #1e1e1e;
+    --accent-green: #00ff88;
+    --accent-blue: #00b8ff;
+    --accent-red: #ff3366;
+    --accent-purple: #9b59b6;
+    --accent-gold: #f1c40f;
+    --text-main: #ffffff;
+    --text-sub: #aaaaaa;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    font-family: 'Noto Sans KR', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.game-wrapper {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* 헤더 */
+.header h1 {
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 2.5rem;
+    margin: 0;
+    text-align: center;
+    background: linear-gradient(to right, #f1c40f, #ff3366);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.header p { text-align: center; color: var(--text-sub); margin: 5px 0 15px 0; }
+
+/* 캐릭터 카드 */
+.card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid #333;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.emoji { font-size: 80px; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+#charTitle { font-family: 'Black Han Sans'; margin: 10px 0; font-size: 1.5rem; }
+
+/* 스탯 바 & 돈 표시 */
+.stat-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+.level-num { color: var(--accent-green); font-size: 1.2rem; margin-left: 5px; }
+.money-badge {
+    background: rgba(241, 196, 15, 0.1);
+    color: var(--accent-gold);
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(241, 196, 15, 0.3);
+}
+
+.progress-bg { background: #333; height: 8px; border-radius: 4px; overflow: hidden; }
+.progress-fill { background: var(--accent-green); height: 100%; width: 0%; transition: width 0.3s; }
+
+/* 버튼 그리드 */
+.controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2열 배치 */
+    gap: 10px;
+}
+.section-title {
+    grid-column: span 2;
+    font-size: 0.8rem;
+    color: var(--text-sub);
+    margin-top: 10px;
+    border-bottom: 1px solid #333;
+    padding-bottom: 5px;
+}
+
+.btn {
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column; /* 세로 정렬 */
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+    transition: transform 0.1s;
+    position: relative;
+    overflow: hidden;
+    color: white;
+}
+.btn:active { transform: scale(0.96); }
+
+/* 버튼 색상별 스타일 */
+.btn-job { background: #34495e; box-shadow: 0 4px 0 #2c3e50; }
+.btn-fight { background: #8e44ad; box-shadow: 0 4px 0 #732d91; }
+.btn-exercise { background: #27ae60; box-shadow: 0 4px 0 #219150; }
+.btn-drug { background: #c0392b; box-shadow: 0 4px 0 #96281b; }
+
+.btn-icon { font-size: 24px; }
+.main-text { font-weight: bold; font-size: 0.95rem; }
+.sub-text { font-size: 0.7rem; opacity: 0.8; }
+
+/* 로그 */
+.log-container { margin-top: 10px; }
+.log-list {
+    height: 100px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.log-list::-webkit-scrollbar { display: none; } /* 스크롤바 숨김 */
+
+.log-item { padding: 8px; border-radius: 6px; font-size: 0.85rem; background: #252525; }
+.log-item.success { color: #d1ffd6; border-left: 3px solid var(--accent-green); }
+.log-item.fail { color: #ffeebb; border-left: 3px solid orange; }
+.log-item.critical { color: #ffccff; border-left: 3px solid #ff00ff; font-weight: bold; }
+.log-item.reset { color: #ffcccc; border-left: 3px solid var(--accent-red); }
+.log-item.money { color: #fff5cc; border-left: 3px solid var(--accent-gold); }
+.log-item.system { color: #666; font-style: italic; text-align: center; }
+
+/* 애니메이션 */
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.anim-shake { animation: shake 0.3s; }
+
+@keyframes pop { 50% { transform: scale(1.05); } }
+.anim-pop { animation: pop 0.2s; }
+
+@keyframes fightEffect { 0% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-10px); } 80% { transform: translateX(10px); } }
+.anim-fight { animation: fightEffect 0.4s; border-color: var(--accent-red); }

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영준아 운동가자</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="game-wrapper">
+    <div class="header">
+        <h1>GYM LIFE</h1>
+        <p>돈이 있어야 근육도 지킨다</p>
+    </div>
+
+    <div class="card character-card" id="characterCard">
+        <div class="emoji-container">
+            <div class="emoji" id="charEmoji">🦴</div>
+        </div>
+        <h2 id="charTitle">걸어다니는 뼈</h2>
+        
+        <div class="stat-bar-container">
+            <div class="stat-info">
+                <span>LEVEL <span class="level-num" id="levelDisplay">1</span></span>
+                <span class="money-badge">💰 <span id="moneyDisplay">0</span>원</span>
+            </div>
+            <div class="progress-bg">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-grid">
+        <div class="section-title">MONEY & FIGHT</div>
+        
+        <button class="btn btn-job" onclick="action('job')">
+            <span class="btn-icon">📦</span>
+            <div class="btn-text">
+                <span class="main-text">쿠팡 알바</span>
+                <span class="sub-text">+1,500원 | 근손실 주의</span>
+            </div>
+        </button>
+
+        <button class="btn btn-fight" onclick="action('fight')">
+            <span class="btn-icon">👊</span>
+            <div class="btn-text">
+                <span class="main-text">골목길 삥뜯기</span>
+                <span class="sub-text">High Risk High Return</span>
+            </div>
+        </button>
+
+        <div class="section-title">TRAINING</div>
+
+        <button class="btn btn-exercise" onclick="action('exercise')">
+            <span class="btn-icon">🏋️</span>
+            <div class="btn-text">
+                <span class="main-text">헬스장 (300원)</span>
+                <span class="sub-text" id="exerciseProb">성공률 90%</span>
+            </div>
+        </button>
+
+        <button class="btn btn-drug" onclick="action('steroid')">
+            <span class="btn-icon">💉</span>
+            <div class="btn-text">
+                <span class="main-text">약물 (3,000원)</span>
+                <span class="sub-text">성공률 40% | +5 Lv</span>
+            </div>
+        </button>
+    </div>
+
+    <div class="log-container">
+        <div class="log-list" id="logBox">
+            <div class="log-item system">헬창의 삶이 시작되었습니다. 돈부터 버세요!</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 게임 데이터 ---
+    let level = 1;
+    let money = 0; // 초기 자금 0원
+
+    // 비용 설정
+    const COST_GYM = 300;
+    const COST_DRUG = 3000;
+    const REWARD_JOB = 1500;
+
+    const getTitle = (lv) => {
+        if (lv < 5) return { text: "걸어다니는 뼈", icon: "🦴" };
+        if (lv < 10) return { text: "요원 김종진", icon: "🐟" };
+        if (lv < 20) return { text: "군인 서보광", icon: "🧍" };
+        if (lv < 40) return { text: "헬창 이창민", icon: "🏋️" };
+        if (lv < 70) return { text: "호날두", icon: "💪" };
+        if (lv < 100) return { text: "은가누", icon: "🦍" };
+        return { text: "근육의 신", icon: "👹" };
+    };
+
+    function updateUI(animType) {
+        // 데이터 표시
+        document.getElementById('levelDisplay').innerText = level;
+        document.getElementById('moneyDisplay').innerText = money.toLocaleString();
+        
+        const info = getTitle(level);
+        document.getElementById('charTitle').innerText = info.text;
+        document.getElementById('charEmoji').innerText = info.icon;
+        
+        // 이모지 크기 & 프로그레스바
+        const scale = 1 + (Math.min(level, 100) / 150);
+        document.getElementById('charEmoji').style.transform = `scale(${scale})`;
+        const progress = Math.min(level, 100);
+        document.getElementById('progressBar').style.width = `${progress}%`;
+
+        // 성공률 텍스트
+        let exChance = Math.max(40, 90 - Math.floor(level / 2));
+        document.getElementById('exerciseProb').innerText = `성공률 ${exChance}% | +1 Lv`;
+
+        // 애니메이션
+        const card = document.getElementById('characterCard');
+        card.classList.remove('anim-shake', 'anim-pop', 'anim-fight');
+        void card.offsetWidth; 
+        if (animType) card.classList.add(animType);
+        
+        // 자동 저장
+        localStorage.setItem('muscleData', JSON.stringify({level, money}));
+    }
+
+    function addLog(msg, type) {
+        const logBox = document.getElementById('logBox');
+        const div = document.createElement('div');
+        div.className = `log-item ${type}`;
+        div.innerHTML = msg;
+        logBox.insertBefore(div, logBox.firstChild);
+    }
+
+    // --- 메인 행동 로직 ---
+    function action(type) {
+        // 1. 아르바이트 (노가다)
+        if (type === 'job') {
+            money += REWARD_JOB;
+            // 10% 확률로 근손실
+            if (Math.random() * 100 < 10 && level > 1) {
+                level--;
+                addLog(`[알바] 택배 상하차 뛰다가 근손실.. (-1 Lv, +${REWARD_JOB}원)`, 'fail');
+                updateUI('anim-shake');
+            } else {
+                addLog(`[알바] 열심히 일해서 돈을 벌었습니다. (+${REWARD_JOB}원)`, 'money');
+                updateUI();
+            }
+            return;
+        }
+
+        // 2. 삥뜯기 (전투)
+        if (type === 'fight') {
+            // 상대 레벨 생성 (내 레벨 -3 ~ +7)
+            const enemyLv = Math.max(1, level + Math.floor(Math.random() * 11) - 3);
+            
+            // 승률 계산: 내가 높으면 유리, 낮으면 불리 (기본 50% + 차이 당 5%)
+            let winChance = 50 + (level - enemyLv) * 10;
+            
+            // 결과
+            if (Math.random() * 100 < winChance) {
+                // 승리: 상대 레벨 * 500원 강탈
+                const reward = enemyLv * 500;
+                money += reward;
+                addLog(`[승리] Lv.${enemyLv} 멸치를 털었습니다! (+${reward}원)`, 'critical');
+                updateUI('anim-fight');
+            } else {
+                // 패배: 가진 돈의 50% 강탈
+                const lost = Math.floor(money / 2);
+                money -= lost;
+                addLog(`[패배] Lv.${enemyLv} 형님에게 참교육 당함.. (-${lost}원)`, 'reset');
+                updateUI('anim-shake');
+            }
+            return;
+        }
+
+        // 3. 훈련 (운동)
+        if (type === 'exercise') {
+            if (money < COST_GYM) {
+                addLog(`[거지] 헬스장 등록비(${COST_GYM}원)가 부족합니다.`, 'fail');
+                return;
+            }
+            money -= COST_GYM;
+            
+            let chance = Math.max(40, 90 - Math.floor(level / 2));
+            if (Math.random() * 100 < chance) {
+                level++;
+                addLog(`[득근] 맛있다! (+1 Lv)`, 'success');
+                updateUI('anim-pop');
+            } else {
+                if (level > 1) level--;
+                addLog(`[실패] 깔렸다... (-1 Lv)`, 'fail');
+                updateUI('anim-shake');
+            }
+            return;
+        }
+
+        // 4. 훈련 (약물)
+        if (type === 'steroid') {
+            if (money < COST_DRUG) {
+                addLog(`[거지] 약값(${COST_DRUG}원)이 부족합니다.`, 'fail');
+                return;
+            }
+            money -= COST_DRUG;
+
+            if (Math.random() * 100 < 40) { // 40% 성공
+                level += 5;
+                addLog(`[도핑] 혈관 폭발!!! (+5 Lv)`, 'critical');
+                updateUI('anim-pop');
+            } else {
+                level = 1;
+                addLog(`[응급실] 심정지로 모든 근육 소멸 (초기화)`, 'reset');
+                updateUI('anim-shake');
+            }
+            return;
+        }
+    }
+
+    // 불러오기
+    window.onload = () => {
+        const saved = JSON.parse(localStorage.getItem('muscleData'));
+        if (saved) { level = saved.level; money = saved.money; }
+        updateUI();
+    };
+</script>
+</body>
+</html>
